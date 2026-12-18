@@ -44,6 +44,14 @@ window.TYPING_RECORD_CONFIG = {
 
 `active`는 사용할 학생이면 `TRUE`, 숨길 학생이면 `FALSE`로 둡니다.
 
+## 3-1. 문학작품 따라쓰기
+
+`setup`을 다시 실행하면 `Works`, `LiteratureAccess` 탭이 생깁니다.
+
+- `LiteratureAccess`에 학교별 수업 코드를 넣습니다. 예: `2026 | 예시초 | 봄바람 | TRUE`
+- `Works`에 작품을 넣습니다. `text` 칸에 작품 글을 붙여 넣고, 문단은 줄바꿈으로 나눕니다.
+- 수업 코드가 없는 학교는 작품을 볼 수 없습니다.
+
 ## 4. 기존 기록 마이그레이션
 
 기존 `Records` 데이터가 있다면 Apps Script 편집기에서 다음 함수를 한 번 실행합니다.
@@ -68,6 +76,7 @@ migrateRecordsToStudentRecords()
 웹앱_URL?action=schools
 웹앱_URL?action=grades&year=2026&school=학교명
 웹앱_URL?action=students&year=2026&school=학교명&grade=학년
+웹앱_URL?action=works&year=2026&school=학교명&grade=학년&code=수업코드
 ```
 
 ## 6. GitHub Pages

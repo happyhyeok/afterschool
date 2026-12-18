@@ -4,6 +4,8 @@ const SHEETS = {
   STUDENTS: "Students",
   RECORDS: "Records",
   STUDENT_RECORDS: "StudentRecords",
+  WORKS: "Works",
+  LITERATURE_ACCESS: "LiteratureAccess",
 };
 
 const STUDENT_HEADERS = ["year", "school", "grade", "studentId", "number", "name", "active", "createdAt"];
@@ -48,3 +50,9 @@ const CACHE_TTL = {
   RECORDS: 300,
   RECORD_ROW: 1800,
 };
+
+const WORK_HEADERS = ["workId", "title", "author", "grades", "active", "text"];
+const LITERATURE_ACCESS_HEADERS = ["year", "school", "code", "active"];
+const LITERATURE_STAGE = "문학작품 따라쓰기";
+const LITERATURE_ENTRY_PREFIX = "literature-";
+const LITERATURE_SLOTS = 10;

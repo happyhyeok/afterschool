@@ -46,6 +46,12 @@ const PRACTICE_GROUPS = [
     subtitle: "10회차",
     entries: Array.from({ length: 10 }, (_, index) => makeEntry("장문연습", index + 1)),
   },
+  {
+    title: "문학작품 따라쓰기",
+    layout: "word",
+    subtitle: "10회차 · 다 치면 자동 기록",
+    entries: Array.from({ length: 10 }, (_, index) => makeEntry("문학작품 따라쓰기", index + 1)),
+  },
 ];
 
 const ALL_ENTRIES = PRACTICE_GROUPS.flatMap((group) => group.entries);
@@ -93,6 +99,7 @@ initialise();
 
 function initialise() {
   bindEvents();
+  setLiteratureLink();
   applyFixedSchoolUi();
   renderEmptyGrid();
 
@@ -104,6 +111,17 @@ function initialise() {
   }
 
   loadBootstrap();
+}
+
+function setLiteratureLink() {
+  const link = document.querySelector("#literatureLink");
+  if (!link) return;
+  const url = new URL("./literature.html", window.location.href);
+  if (FIXED_SCHOOL) {
+    url.searchParams.set("year", FIXED_YEAR);
+    url.searchParams.set("school", FIXED_SCHOOL);
+  }
+  link.href = url.toString();
 }
 
 function makeEntry(stage, attempt) {
@@ -127,6 +145,7 @@ function slug(value) {
     낱말연습: "word",
     단문연습: "short",
     장문연습: "long",
+    "문학작품 따라쓰기": "literature",
   };
   return map[value] || value;
 }
@@ -537,6 +556,12 @@ function createEntryRow(entry, record) {
   stageName.className = "stage-name";
   stageName.textContent = entry.stage;
   nameCell.append(badge, stageName);
+  if (record.work) {
+    const meta = document.createElement("span");
+    meta.className = "entry-meta";
+    meta.textContent = record.cpm ? `${record.work} · ${record.cpm}타` : record.work;
+    nameCell.append(meta);
+  }
 
   const accuracyValue = fieldValue(record.accuracy);
   const durationValue = accuracyValue ? normalizeDuration(record.duration) : "";
@@ -881,6 +906,9 @@ function updateRecordFromRow(row) {
     accuracy: row.querySelector('[data-field="accuracy"]').value.trim(),
     duration: row.querySelector('[data-field="duration"]').value.trim(),
   };
+  const previous = records[entryId] || {};
+  if (record.accuracy && previous.work) record.work = previous.work;
+  if (record.accuracy && previous.cpm) record.cpm = previous.cpm;
   syncRecordDate(row, record);
   records[entryId] = record;
   return record;

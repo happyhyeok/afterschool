@@ -33,6 +33,11 @@ function handleRequest_(params) {
     if (action === "saveRecord") {
       return ok_({ record: saveRecord_(parsePayload_(params.payload)) });
     }
+    if (action === "works") return ok_(listWorks_(params.year, params.school, params.grade, params.code));
+    if (action === "work") return ok_(getWork_(params.year, params.school, params.code, params.workId));
+    if (action === "saveLiterature") {
+      return ok_(saveLiterature_(parsePayload_(params.payload)));
+    }
     if (action === "clearRecord") {
       const cleared = clearRecord_(params.year, params.school, params.grade, params.studentId, params.entryId);
       return ok_({ cleared: true, records: cleared.records, version: cleared.version, updatedAt: cleared.updatedAt });

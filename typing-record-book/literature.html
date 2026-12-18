@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>문학작품 따라쓰기</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./literature.css" />
+    <script src="./config.js"></script>
+    <script defer src="./literature.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="title-area">
+        <p class="eyebrow">타자연습 기록장</p>
+        <h1>문학작품 따라쓰기</h1>
+      </div>
+      <div class="sync-card" aria-live="polite">
+        <span id="syncBadge" class="sync-badge">연결 확인 중</span>
+        <strong id="syncText">Google Sheets와 연결합니다</strong>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section id="loginStep" class="step-card" aria-label="1단계 학생 확인">
+        <div class="step-head">
+          <span>1단계</span>
+          <h2>학생 확인</h2>
+        </div>
+        <div id="fixedSchoolNotice" class="fixed-school-notice" hidden>
+          <span>학교</span>
+          <strong id="fixedSchoolName"></strong>
+        </div>
+        <div class="selector-panel">
+          <label id="schoolField">
+            <span>학교</span>
+            <select id="schoolSelect"></select>
+          </label>
+          <label>
+            <span>학년</span>
+            <select id="gradeSelect"></select>
+          </label>
+          <label>
+            <span>이름</span>
+            <select id="studentSelect"></select>
+          </label>
+          <label>
+            <span>수업 코드</span>
+            <input id="codeInput" type="text" autocomplete="off" spellcheck="false" placeholder="선생님이 알려 준 코드" />
+          </label>
+          <div class="selector-actions">
+            <button id="startBtn" class="primary-button" type="button">작품 고르기</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="worksStep" class="record-board" aria-label="2단계 작품 고르기" hidden>
+        <div class="board-head">
+          <div>
+            <span class="step-label">2단계</span>
+            <h2>작품 고르기</h2>
+            <p id="worksStatus"></p>
+          </div>
+          <div class="lit-actions">
+            <button id="backToLoginBtn" class="soft-button" type="button">학생 다시 선택</button>
+          </div>
+        </div>
+        <div id="workList" class="work-list"></div>
+      </section>
+
+      <section id="typeStep" class="lit-board" aria-label="3단계 따라 치기" hidden>
+        <div class="lit-top">
+          <div>
+            <span class="step-label">3단계</span>
+            <h2 id="workTitle">작품</h2>
+            <p id="workAuthor" class="lit-author"></p>
+          </div>
+          <div class="lit-stats">
+            <div><span>타수</span><b id="cpm">0</b></div>
+            <div><span>정확도</span><b id="acc">100%</b></div>
+            <div><span>줄</span><b id="pos">1/1</b></div>
+          </div>
+        </div>
+        <div class="lit-bar" aria-hidden="true"><i id="prog"></i></div>
+        <p id="pastLine" class="lit-past"></p>
+        <p id="curLine" class="lit-cur"></p>
+        <input id="typing" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="ko" aria-label="위 문장을 따라 쳐요" />
+        <p id="nextLines" class="lit-next"></p>
+        <p class="lit-hint">위 문장을 그대로 따라 쳐요. 줄 끝까지 치면 다음 줄로 넘어가고, Enter 키로도 넘어가요. 끝까지 치면 기록장에 자동으로 저장돼요.</p>
+        <div class="lit-tools">
+          <button id="toWorksBtn" class="soft-button" type="button">작품 목록</button>
+          <button id="restartBtn" class="soft-button" type="button">처음부터</button>
+          <button id="fontBtn" class="soft-button" type="button" aria-pressed="false">글자 크게</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="doneDialog" class="lit-done" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+      <div class="lit-done-card">
+        <h3 id="doneTitle">다 쳤어요!</h3>
+        <div id="stars" class="lit-stars"></div>
+        <div id="result" class="lit-result"></div>
+        <p id="saveText" class="lit-save">기록장에 저장하는 중이에요.</p>
+        <div class="lit-done-actions">
+          <button id="retrySaveBtn" class="soft-button" type="button" hidden>다시 저장</button>
+          <button id="againBtn" class="soft-button" type="button">다시 하기</button>
+          <button id="doneWorksBtn" class="primary-button" type="button">다른 작품</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

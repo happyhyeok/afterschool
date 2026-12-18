@@ -904,3 +904,38 @@ input.invalid {
   bottom: calc(82px + env(safe-area-inset-bottom));
   z-index: 101;
 }
+
+/* 문학작품 따라쓰기 */
+.record-actions .literature-link {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  background: #6b4bd8;
+}
+
+.record-actions .literature-link:hover {
+  background: #5838c2;
+}
+
+.record-step:not([hidden]) {
+  padding-bottom: calc(132px + env(safe-area-inset-bottom));
+}
+
+body:has(.record-step:not([hidden])) .toast {
+  bottom: calc(142px + env(safe-area-inset-bottom));
+}
+
+.entry-meta {
+  flex-basis: 100%;
+  color: #5838c2;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.school-link-row.literature-row {
+  margin-top: -6px;
+  background: #f6f3ff;
+  border-color: #ddd3fb;
+}
+
+.entry-row.complete .entry-meta {
+  color: #e6ddff;
+}

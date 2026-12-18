@@ -35,11 +35,11 @@ function saveRecord_(payload) {
     const records = stored ? stored.records : listLegacyRecords_(payload.year, payload.school, payload.grade, payload.studentId);
     const duration = normalizeDuration_(payload.duration);
     const accuracy = payload.accuracy === undefined ? "" : String(payload.accuracy);
-    records[payload.entryId] = {
+    records[payload.entryId] = mergeRecordExtras_(records[payload.entryId], {
       datetime: String(payload.datetime || ""),
       accuracy: accuracy,
       duration: accuracy ? duration : "",
-    };
+    }, payload);
     const result = writeStudentRecordRow_(
       studentKey,
       payload.year,
@@ -173,4 +173,14 @@ function appendLegacyAudit_(payload, savedAt, source) {
   } catch (error) {
     // StudentRecords is authoritative; a compatibility audit failure is non-fatal.
   }
+}
+
+// 문학작품 따라쓰기처럼 작품명·타수가 붙은 기록은 기록장에서 수정해도 그 정보를 유지합니다.
+function mergeRecordExtras_(previous, next, payload) {
+  if (!next.accuracy) return next;
+  const work = payload.work !== undefined ? String(payload.work || "") : String((previous && previous.work) || "");
+  const cpm = payload.cpm !== undefined ? String(payload.cpm || "") : String((previous && previous.cpm) || "");
+  if (work) next.work = work;
+  if (cpm) next.cpm = cpm;
+  return next;
 }

@@ -73,6 +73,25 @@ function renderSchoolLinks(schools) {
       showToast("링크를 복사했습니다.");
     });
     fragment.append(row);
+
+    const literatureUrl = new URL("./literature.html", window.location.href);
+    literatureUrl.searchParams.set("year", item.year);
+    literatureUrl.searchParams.set("school", item.school);
+    const literatureRow = document.createElement("div");
+    literatureRow.className = "school-link-row literature-row";
+    literatureRow.innerHTML = `
+      <div>
+        <strong>${escapeHtml(item.school)}</strong>
+        <span>문학작품 따라쓰기</span>
+      </div>
+      <input type="text" readonly value="${escapeHtml(literatureUrl.toString())}" />
+      <button class="soft-button" type="button">복사</button>
+    `;
+    literatureRow.querySelector("button").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(literatureUrl.toString());
+      showToast("따라쓰기 링크를 복사했습니다.");
+    });
+    fragment.append(literatureRow);
   }
 
   elements.schoolLinks.innerHTML = "";

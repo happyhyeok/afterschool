@@ -5,6 +5,7 @@ function ensureSheets_() {
   formatSheet_(students, STUDENT_HEADERS.length);
   formatSheet_(records, RECORD_HEADERS.length);
   formatSheet_(studentRecords, STUDENT_RECORD_HEADERS.length);
+  ensureLiteratureSheets_();
 }
 
 function requireSheet_(name) {
