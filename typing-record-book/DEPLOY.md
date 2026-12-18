@@ -46,11 +46,12 @@ window.TYPING_RECORD_CONFIG = {
 
 ## 3-1. 문학작품 따라쓰기
 
-`setup`을 다시 실행하면 `Works`, `LiteratureAccess` 탭이 생깁니다.
+`setup`을 다시 실행하면 `Works`, `LiteratureAccess` 탭이 생기고, 학생 명단의 학교마다 코드와 학생용 링크가 `LiteratureAccess`에 자동으로 채워집니다.
 
-- `LiteratureAccess`에 학교별 수업 코드를 넣습니다. 예: `2026 | 예시초 | 봄바람 | TRUE`
+- 학생에게는 `LiteratureAccess`의 `link` 칸 주소를 나눠 줍니다. 학생은 이름만 고르면 바로 작품을 고를 수 있습니다.
+- 새 학교를 명단에 추가했다면 `setup`을 한 번 더 실행합니다.
 - `Works`에 작품을 넣습니다. `text` 칸에 작품 글을 붙여 넣고, 문단은 줄바꿈으로 나눕니다.
-- 수업 코드가 없는 학교는 작품을 볼 수 없습니다.
+- 사이트 주소가 바뀌면 `01_Config.gs`의 `LITERATURE_PAGE_URL`을 고칩니다.
 
 ## 4. 기존 기록 마이그레이션
 

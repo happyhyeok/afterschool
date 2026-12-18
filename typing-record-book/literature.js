@@ -9,6 +9,8 @@ const DEFAULT_YEAR = String(CONFIG.DEFAULT_YEAR || new Date().getFullYear());
 const REQUEST_TIMEOUT_MS = Number(CONFIG.REQUEST_TIMEOUT_MS || 12000);
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const FIXED_SCHOOL = String(URL_PARAMS.get("school") || CONFIG.FIXED_SCHOOL || "").trim();
+// 선생님이 나눠 준 링크에는 학교별 코드가 들어 있습니다. 학교 컴퓨터가 초기화돼도 링크로 다시 들어오면 됩니다.
+const URL_CODE = String(URL_PARAMS.get("code") || "").trim();
 const YEAR = String(URL_PARAMS.get("year") || CONFIG.FIXED_YEAR || DEFAULT_YEAR).trim();
 const STATE_KEY = "typingRecordBook.literature.v1";
 const RECORD_UI_KEY = "typingRecordBook.sheets.ui.v1";
@@ -17,7 +19,7 @@ const MAX_LINE = 48;
 const el = Object.fromEntries(
   [
     "syncBadge", "syncText", "loginStep", "worksStep", "typeStep", "fixedSchoolNotice", "fixedSchoolName",
-    "schoolField", "schoolSelect", "gradeSelect", "studentSelect", "codeInput", "startBtn", "worksStatus",
+    "schoolField", "codeField", "schoolSelect", "gradeSelect", "studentSelect", "codeInput", "startBtn", "worksStatus",
     "backToLoginBtn", "workList", "workTitle", "workAuthor", "cpm", "acc", "pos", "prog", "pastLine", "curLine",
     "typing", "nextLines", "toWorksBtn", "restartBtn", "fontBtn", "doneDialog", "doneTitle", "stars", "result",
     "saveText", "retrySaveBtn", "againBtn", "doneWorksBtn", "toast",
@@ -44,6 +46,10 @@ let toastTimer = 0;
 initialise();
 
 function initialise() {
+  if (FIXED_SCHOOL && URL_CODE) {
+    saved.codes = { ...(saved.codes || {}), [codeKey(FIXED_SCHOOL)]: URL_CODE };
+    storeState();
+  }
   bindEvents();
   applyFont(saved.font === "big");
   if (FIXED_SCHOOL) {
@@ -61,7 +67,7 @@ function initialise() {
 function bindEvents() {
   el.schoolSelect.addEventListener("change", () => {
     saved.school = el.schoolSelect.value;
-    el.codeInput.value = savedCode();
+    updateCodeField();
     loadGrades();
   });
   el.gradeSelect.addEventListener("change", () => {
@@ -126,7 +132,7 @@ function bindEvents() {
 
 async function loadSchools() {
   if (FIXED_SCHOOL) {
-    el.codeInput.value = savedCode();
+    updateCodeField();
     loadGrades();
     return;
   }
@@ -135,7 +141,7 @@ async function loadSchools() {
     const response = await api("schools");
     const schools = (response.data?.schools || []).filter((item) => String(item.year) === YEAR).map((item) => item.school);
     fillSelect(el.schoolSelect, schools, saved.school, "학교 선택");
-    el.codeInput.value = savedCode();
+    updateCodeField();
     if (el.schoolSelect.value) await loadGrades();
     else setSync("ready", "학교를 선택해주세요");
   } catch (error) {
@@ -193,11 +199,12 @@ async function openWorks() {
   const school = currentSchool();
   const grade = el.gradeSelect.value;
   const row = studentRows.find((item) => item.studentId === el.studentSelect.value);
-  const typedCode = el.codeInput.value.trim();
+  const typedCode = el.codeField.hidden ? savedCode() : el.codeInput.value.trim();
   if (!school || !grade || !row) return showToast("학교, 학년, 이름을 골라주세요.");
   if (!typedCode) {
+    el.codeField.hidden = false;
     el.codeInput.focus();
-    return showToast("수업 코드를 입력해주세요.");
+    return showToast("선생님께 받은 따라쓰기 링크로 들어와 주세요.");
   }
   el.startBtn.disabled = true;
   setSync("loading", "작품 목록을 불러오는 중입니다");
@@ -214,6 +221,10 @@ async function openWorks() {
   } catch (error) {
     setSync("error", "확인이 필요해요");
     showToast(error.message);
+    if (/링크/.test(error.message)) {
+      el.codeField.hidden = false;
+      el.codeInput.value = "";
+    }
   } finally {
     el.startBtn.disabled = false;
   }
@@ -477,6 +488,12 @@ function codeKey(school) {
 
 function savedCode() {
   return saved.codes?.[codeKey(currentSchool())] || "";
+}
+
+function updateCodeField() {
+  const known = savedCode();
+  el.codeField.hidden = Boolean(known);
+  el.codeInput.value = "";
 }
 
 function loadState() {

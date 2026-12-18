@@ -120,6 +120,14 @@ function setLiteratureLink() {
   if (FIXED_SCHOOL) {
     url.searchParams.set("year", FIXED_YEAR);
     url.searchParams.set("school", FIXED_SCHOOL);
+    // 따라쓰기 링크로 한 번 들어온 학생은 코드가 기억돼 있어 바로 이어집니다.
+    try {
+      const literature = JSON.parse(localStorage.getItem("typingRecordBook.literature.v1") || "{}");
+      const code = literature?.codes?.[`${FIXED_YEAR}|${FIXED_SCHOOL}`];
+      if (code) url.searchParams.set("code", code);
+    } catch (error) {
+      // 코드가 없으면 따라쓰기 화면에서 안내합니다.
+    }
   }
   link.href = url.toString();
 }

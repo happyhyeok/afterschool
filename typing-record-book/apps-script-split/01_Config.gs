@@ -52,7 +52,9 @@ const CACHE_TTL = {
 };
 
 const WORK_HEADERS = ["workId", "title", "author", "grades", "active", "text"];
-const LITERATURE_ACCESS_HEADERS = ["year", "school", "code", "active"];
+const LITERATURE_ACCESS_HEADERS = ["year", "school", "code", "active", "link"];
+// 학생에게 나눠 줄 따라쓰기 링크의 주소입니다. 사이트 주소가 바뀌면 여기만 고치면 됩니다.
+const LITERATURE_PAGE_URL = "https://happyhyeok.github.io/afterschool/typing-record-book/literature.html";
 const LITERATURE_STAGE = "문학작품 따라쓰기";
 const LITERATURE_ENTRY_PREFIX = "literature-";
 const LITERATURE_SLOTS = 10;

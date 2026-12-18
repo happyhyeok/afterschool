@@ -55,7 +55,9 @@ const CACHE_TTL = {
 };
 
 const WORK_HEADERS = ["workId", "title", "author", "grades", "active", "text"];
-const LITERATURE_ACCESS_HEADERS = ["year", "school", "code", "active"];
+const LITERATURE_ACCESS_HEADERS = ["year", "school", "code", "active", "link"];
+// 학생에게 나눠 줄 따라쓰기 링크의 주소입니다. 사이트 주소가 바뀌면 여기만 고치면 됩니다.
+const LITERATURE_PAGE_URL = "https://happyhyeok.github.io/afterschool/typing-record-book/literature.html";
 const LITERATURE_STAGE = "문학작품 따라쓰기";
 const LITERATURE_ENTRY_PREFIX = "literature-";
 const LITERATURE_SLOTS = 10;
@@ -724,7 +726,8 @@ function migrateRecordsToStudentRecords() {
 // ---- 09_Literature.gs ----
 // 문학작품 따라쓰기
 // 작품 글은 저장소(GitHub)가 아니라 이 스프레드시트의 Works 시트에만 둡니다.
-// 학생은 LiteratureAccess 시트에 등록된 학교별 수업 코드를 입력해야 글을 받을 수 있습니다.
+// setup을 실행하면 LiteratureAccess 시트에 학교마다 코드와, 코드가 들어간 학생용 링크가 자동으로 만들어집니다.
+// 선생님은 link 칸의 주소만 학생에게 나눠 주면 되고, 이 링크는 공개된 학교별 링크 페이지에는 나오지 않습니다.
 
 const SAMPLE_WORKS = [
   {
@@ -794,15 +797,58 @@ function ensureLiteratureSheets_() {
       .getRange(2, 1, SAMPLE_WORKS.length, WORK_HEADERS.length)
       .setValues(SAMPLE_WORKS.map((work) => [work.workId, work.title, work.author, "", true, work.text]));
   }
+  syncLiteratureAccess_(access);
   formatSheet_(works, WORK_HEADERS.length);
   formatSheet_(access, LITERATURE_ACCESS_HEADERS.length);
   works.setColumnWidth(WORK_HEADERS.length, 480);
 }
 
+// 학생 명단에 있는 학교마다 코드가 없으면 새로 만들고, 모든 줄의 link 칸을 다시 채웁니다.
+function syncLiteratureAccess_(sheet) {
+  const rows = readObjects_(sheet, LITERATURE_ACCESS_HEADERS);
+  const known = {};
+  rows.forEach((row) => {
+    known[normalizeYear_(row.year) + "\u0000" + String(row.school || "").trim()] = true;
+  });
+  const added = [];
+  listStudents_().forEach((student) => {
+    const key = normalizeYear_(student.year) + "\u0000" + String(student.school).trim();
+    if (known[key]) return;
+    known[key] = true;
+    added.push({ year: normalizeYear_(student.year), school: String(student.school).trim(), code: makeLiteratureCode_(), active: true });
+  });
+  const all = rows.concat(added).filter((row) => String(row.school || "").trim());
+  if (!all.length) return;
+  sheet.getRange(2, 1, all.length, LITERATURE_ACCESS_HEADERS.length).setValues(
+    all.map((row) => {
+      const code = String(row.code || "").trim() || makeLiteratureCode_();
+      const year = normalizeYear_(row.year);
+      const school = String(row.school).trim();
+      return [year, school, code, row.active === "" ? true : row.active, makeLiteratureLink_(year, school, code)];
+    }),
+  );
+}
+
+function makeLiteratureCode_() {
+  const letters = "abcdefghjkmnpqrstuvwxyz23456789";
+  let code = "";
+  for (let index = 0; index < 8; index += 1) code += letters.charAt(Math.floor(Math.random() * letters.length));
+  return code;
+}
+
+function makeLiteratureLink_(year, school, code) {
+  return (
+    LITERATURE_PAGE_URL +
+    "?year=" + encodeURIComponent(year) +
+    "&school=" + encodeURIComponent(school) +
+    "&code=" + encodeURIComponent(code)
+  );
+}
+
 function checkLiteratureCode_(year, school, code) {
   require_(year, "year");
   require_(school, "school");
-  if (!String(code || "").trim()) throw new Error("수업 코드를 입력해주세요.");
+  if (!String(code || "").trim()) throw new Error("선생님께 받은 따라쓰기 링크로 들어와 주세요.");
   const sheet = requireSheet_(SHEETS.LITERATURE_ACCESS);
   const rows = readObjects_(sheet, LITERATURE_ACCESS_HEADERS);
   const matched = rows.some(
@@ -812,7 +858,7 @@ function checkLiteratureCode_(year, school, code) {
       String(row.code || "").trim() === String(code).trim() &&
       String(row.active === "" ? "TRUE" : row.active).toUpperCase() !== "FALSE",
   );
-  if (!matched) throw new Error("수업 코드가 맞지 않아요. 선생님께 다시 물어보세요.");
+  if (!matched) throw new Error("따라쓰기 링크가 맞지 않아요. 선생님께 받은 링크로 다시 들어와 주세요.");
 }
 
 function readWorks_() {
